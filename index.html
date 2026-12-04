@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>周全</title>
+<meta name="description" content="《周全》歌曲與同步歌詞">
+<meta name="theme-color" content="#0c1622">
+<meta property="og:title" content="周全">
+<meta property="og:description" content="陪著我輕狂 守著我周全">
+<meta property="og:image" content="cover.jpg">
+<link rel="icon" href="cover.jpg">
+<link rel="apple-touch-icon" href="cover.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#0c1622;      /* 夜雨 */
+  --harbor:#1b3147;     /* 岸邊的深藍 */
+  --sky:#3877a4;        /* 放晴 */
+  --sun:#f1c27b;        /* 晨光 */
+  --paper:#f6efe1;      /* 紙白 */
+  --sung:#fff3d2;
+  --p:0;                /* 0 = 風雨夜，1 = 藍天 */
+  --serif:"Noto Serif TC","Songti TC","Source Han Serif TC","Noto Serif CJK TC","PMingLiU",serif;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{
+  background:var(--night);color:var(--paper);
+  font-family:var(--serif);font-weight:600;
+  overflow:hidden;-webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
+}
+
+/* ---------- 天色：從風雨夜慢慢放晴 ---------- */
+.sky,.sky i{position:fixed;inset:0;display:block}
+.sky{z-index:0;background:linear-gradient(180deg,#0a121c 0%,#12222f 50%,var(--harbor) 100%)}
+.sky .clear{
+  opacity:var(--p);
+  background:linear-gradient(180deg,#1a426a 0%,var(--sky) 55%,#c59a68 100%);
+}
+.sky .glow{
+  opacity:calc(var(--p)*.95);
+  background:radial-gradient(circle at 74% calc(122% - var(--p)*30%),rgba(255,221,160,.85) 0,rgba(255,205,135,.28) 22%,rgba(255,200,130,0) 46%);
+}
+.sky .rain{
+  opacity:calc(.16 - var(--p)*.34);
+  background-image:repeating-linear-gradient(101deg,rgba(214,228,240,0) 0 22px,rgba(214,228,240,.55) 22px 23px,rgba(214,228,240,0) 23px 61px);
+  background-size:260px 340px;
+  -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.2),#000 40%,rgba(0,0,0,.5));
+          mask-image:linear-gradient(180deg,rgba(0,0,0,.2),#000 40%,rgba(0,0,0,.5));
+  animation:rain .7s linear infinite;
+}
+@keyframes rain{to{background-position:-66px 340px}}
+body:not(.playing) .sky .rain{animation-play-state:paused}
+
+/* ---------- 歌詞 ---------- */
+.stage{
+  position:fixed;inset:0;z-index:1;
+  overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 22%,#000 70%,transparent 100%);
+          mask-image:linear-gradient(180deg,transparent 0,#000 22%,#000 70%,transparent 100%);
+}
+.stage::-webkit-scrollbar{display:none}
+.lyrics{
+  padding:46vh max(5vw,env(safe-area-inset-left)) 60vh;
+  text-align:center;
+  font-size:clamp(1.5rem,min(8.4vw,6.4vh),4rem);
+  line-height:1.42;letter-spacing:.04em;
+}
+.line{
+  margin:.62em auto 0;max-width:22em;cursor:pointer;
+  color:rgba(246,239,225,.34);
+  transform:scale(.66);transform-origin:50% 50%;
+  transition:transform .55s cubic-bezier(.2,.7,.2,1),color .45s;
+}
+.line.gap{margin-top:1.7em}
+.line:first-child{margin-top:0}
+.ph{display:inline-block;white-space:nowrap;margin:0 .32em}
+.line.on{transform:none;color:rgba(246,239,225,.46);filter:drop-shadow(0 .06em .5em rgba(6,14,24,.5))}
+.line.on .ch{
+  --f:0;
+  background:linear-gradient(90deg,var(--sung) calc(var(--f)*135% - 35%),rgba(246,239,225,.46) calc(var(--f)*135%));
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+}
+@media (hover:hover){.line:not(.on):hover{color:rgba(246,239,225,.62)}}
+
+/* ---------- 控制列 ---------- */
+.bar{
+  position:fixed;left:0;right:0;bottom:0;z-index:3;
+  display:flex;align-items:center;gap:clamp(.6rem,2vw,1.1rem);
+  padding:1.6rem max(1.1rem,env(safe-area-inset-right)) max(1rem,env(safe-area-inset-bottom)) max(1.1rem,env(safe-area-inset-left));
+  background:linear-gradient(180deg,rgba(8,14,22,0),rgba(8,14,22,.42));
+  font-size:.92rem;font-variant-numeric:tabular-nums;letter-spacing:.02em;
+  transition:opacity .5s;
+}
+body.idle .bar{opacity:0;pointer-events:none}
+body.idle{cursor:none}
+.btn{
+  flex:none;width:2.75rem;height:2.75rem;border-radius:50%;border:0;
+  display:grid;place-items:center;background:rgba(246,239,225,.12);color:var(--paper);cursor:pointer;
+}
+.btn:hover{background:rgba(246,239,225,.22)}
+.btn svg{width:1.15rem;height:1.15rem;fill:currentColor}
+.btn .pause,body.playing .btn .play{display:none}
+body.playing .btn .pause{display:block}
+.time{flex:none;min-width:5.6em;text-align:center;color:rgba(246,239,225,.82)}
+input[type=range]{
+  flex:1;min-width:0;height:2.75rem;margin:0;background:transparent;cursor:pointer;
+  -webkit-appearance:none;appearance:none;--v:0%;
+}
+input[type=range]::-webkit-slider-runnable-track{
+  height:3px;border-radius:3px;
+  background:linear-gradient(90deg,var(--sun) var(--v),rgba(246,239,225,.26) var(--v));
+}
+input[type=range]::-moz-range-track{height:3px;border-radius:3px;background:rgba(246,239,225,.26)}
+input[type=range]::-moz-range-progress{height:3px;border-radius:3px;background:var(--sun)}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:14px;height:14px;margin-top:-5.5px;border-radius:50%;background:var(--sun);border:0;
+}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--sun);border:0}
+:focus-visible{outline:2px solid var(--sun);outline-offset:3px}
+
+/* ---------- 開場 ---------- */
+.cover{
+  position:fixed;inset:0;z-index:5;display:grid;place-items:center;
+  background:#0b141e;transition:opacity .9s ease,visibility 0s .9s;
+}
+.cover::before{
+  content:"";position:absolute;inset:-6%;
+  background:url(cover.jpg) center/cover no-repeat;filter:blur(26px) saturate(1.1);opacity:.5;
+}
+.cover::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(9,16,25,.25),rgba(9,16,25,.86) 78%)}
+body.started .cover{opacity:0;visibility:hidden;pointer-events:none}
+.cover-in{
+  position:relative;z-index:1;display:flex;align-items:center;gap:clamp(1.6rem,6vw,4.5rem);
+  padding:2rem;max-width:100%;
+}
+.cover img{
+  width:clamp(8.5rem,34vmin,19rem);height:auto;aspect-ratio:1;object-fit:cover;border-radius:4px;
+  box-shadow:0 1.6rem 4rem rgba(0,0,0,.55);
+}
+.cover-txt{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(1.1rem,3.2vmin,2rem)}
+.cover h1{
+  font-weight:900;font-size:clamp(4rem,19vmin,10.5rem);line-height:1;letter-spacing:.06em;
+  color:var(--paper);
+}
+.cover p{font-size:clamp(.98rem,2.5vmin,1.3rem);letter-spacing:.14em;color:rgba(246,239,225,.78)}
+.start{
+  font:inherit;font-size:clamp(1rem,2.5vmin,1.2rem);letter-spacing:.3em;text-indent:.3em;
+  padding:.85em 2.1em;border-radius:99px;border:0;cursor:pointer;
+  background:var(--sun);color:#1c1408;
+  display:inline-flex;align-items:center;gap:.7em;
+}
+.start svg{width:.9em;height:.9em;fill:currentColor}
+.start:hover{background:#f7d096}
+.note{position:relative;z-index:1;font-size:.85rem;letter-spacing:.06em;color:#ffd9a8}
+.note:empty{display:none}
+@media (max-width:640px) and (orientation:portrait){
+  .cover-in{flex-direction:column;text-align:center}
+  .cover-txt{align-items:center}
+}
+@media (prefers-reduced-motion:reduce){
+  .sky .rain{animation:none}
+  .line{transition:color .2s}
+  .cover{transition:none}
+}
+</style>
+</head>
+<body class="idle-off">
+<div class="sky" aria-hidden="true"><i class="clear"></i><i class="glow"></i><i class="rain"></i></div>
+
+<main class="stage" id="stage"><div class="lyrics" id="lyrics"></div></main>
+
+<div class="bar" id="bar">
+  <button class="btn" id="toggle" type="button" aria-label="播放">
+    <svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>
+    <svg class="pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h4.2v15H6zM13.8 4.5H18v15h-4.2z"/></svg>
+  </button>
+  <span class="time" id="time">0:00 / 3:38</span>
+  <input type="range" id="seek" min="0" max="218.7" step="0.1" value="0" aria-label="播放進度">
+  <button class="btn" id="fs" type="button" aria-label="全螢幕" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v2H6v4H4zM14 4h6v6h-2V6h-4zM4 14h2v4h4v2H4zM18 14h2v6h-6v-2h4z"/></svg>
+  </button>
+</div>
+
+<section class="cover" id="cover">
+  <div class="cover-in">
+    <img src="cover.jpg" alt="《周全》封面" width="360" height="360">
+    <div class="cover-txt">
+      <h1>周全</h1>
+      <p>陪著我輕狂　守著我周全</p>
+      <button class="start" id="start" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg><span id="startLabel">播放</span></button>
+      <span class="note" id="note" role="status"></span>
+    </div>
+  </div>
+</section>
+
+<audio id="audio" src="zhouquan.mp3" preload="auto"></audio>
+
+<script>
+/* 每句：[段落首句, 歌詞, 收尾秒數, 每個字的起唱秒數] */
+const LINES = [[0,"陪著我輕狂 守著我周全",5.63,[1.63,2.14,2.52,2.74,3.2,3.79,4.22,4.57,4.69,5.02]],[0,"陪我航向遠方 也替我顧著岸",10.26,[6.16,6.62,7.03,7.26,7.58,7.86,8.53,8.67,9.16,9.46,9.62,9.94]],[0,"你說這樣子 風雨也平安",16.05,[11.26,11.86,12.02,12.21,12.59,13.3,13.82,14.23,14.42,14.6]],[0,"明明你也怕 卻往我身前站",19.85,[16.06,16.5,16.69,17.25,17.42,17.82,18.34,18.72,19.03,19.18,19.36]],[1,"路把人帶遠 心卻往回趕",24.43,[21.46,21.83,22.09,22.2,22.6,22.94,23.1,23.33,23.62,23.88]],[0,"想把一路風塵 換你一個臂彎",29.33,[25.6,26.06,26.2,26.42,26.86,27.18,27.3,27.62,27.9,28.18,28.37,28.7]],[0,"一路把重逢 排練得多勇敢",34.67,[30.46,31.09,31.34,31.54,31.86,32.28,32.9,33.02,33.2,33.62,33.81]],[0,"門一開 卻只一聲 欸 說得那樣淡",39.09,[34.67,35.25,35.54,35.72,35.88,36.3,36.52,37.07,37.41,37.82,38.01,38.42,38.62]],[1,"滿腹經綸詩篇 下筆萬語千言",45.11,[40.34,40.92,41.14,41.45,41.66,41.85,42.66,43.22,43.43,43.95,44.1,44.46]],[0,"卻讓一句溫柔 躲了這些年",49.65,[45.11,45.66,46.08,46.22,46.54,46.98,47.31,47.53,47.69,47.91,48.34]],[1,"陪著我輕狂 守著我周全",53.61,[49.65,50.14,50.49,50.63,51.22,51.68,52.12,52.52,52.7,53.03]],[0,"陪我航向遠方 也替我顧著岸",58.48,[54.15,54.77,55.1,55.22,55.54,55.81,56.53,56.74,57.16,57.3,57.48,57.85]],[0,"你說這樣子 風雨也平安",64.08,[59.26,59.86,60.02,60.26,60.53,61.24,61.9,62.24,62.46,62.66]],[0,"明明你也怕 卻往我身前站",68.26,[64.08,64.71,64.84,65.25,65.46,65.84,66.24,66.6,67.03,67.18,67.37]],[1,"這些我欠你的 容我慢慢還",71.23,[68.26,69.02,69.16,69.34,69.66,69.84,69.98,70.2,70.41,70.74,70.96]],[0,"欠你人潮裡 牽著手的坦然",73.65,[71.23,71.62,71.9,72.06,72.16,72.4,72.51,72.63,72.98,73.14,73.36]],[0,"欠你那一聲 遲了多年的呼喚",76.83,[73.65,74.02,74.16,74.39,74.63,74.76,75.02,75.21,75.55,75.81,76.13,76.41]],[0,"從今天起 一天一天還",78.92,[76.83,77.02,77.14,77.31,77.46,77.6,77.79,77.92,78.08]],[1,"你像一枝細柳 經不起風寒",81.06,[78.92,79.1,79.33,79.42,79.58,79.7,79.88,80.16,80.32,80.46,80.61]],[0,"卻想替我這座山 卸下滿身疲倦",83.59,[81.07,81.18,81.32,81.48,81.72,81.81,81.94,82.26,82.41,82.53,82.68,82.84,83.01]],[0,"人間那麼大 你茫然 也沒有答案",85.85,[83.59,83.91,84.06,84.18,84.38,84.51,84.64,84.78,84.97,85.13,85.25,85.37,85.54]],[0,"卻敢光著腳丫 走在我身邊 就心安",88.13,[85.85,86.02,86.16,86.31,86.46,86.62,86.75,86.98,87.07,87.21,87.3,87.68,87.82,87.96]],[0,"這樣純粹的你 世界由我來擔",91.74,[88.13,88.37,88.55,88.7,88.91,89.04,89.14,89.28,89.61,90.02,90.74,91.15]],[1,"你眼裡那麼窄 只夠我一人站",95.32,[92.52,93.05,93.2,93.37,93.5,93.77,93.9,94.09,94.42,94.55,94.74,95.03]],[0,"也盼我眼中 只有你最好看",97.92,[95.32,95.49,95.6,95.87,96.17,96.49,96.66,96.77,96.95,97.23,97.38]],[0,"這句話 我心裡早說過千遍",101.1,[97.92,98.29,98.42,98.7,98.92,99.31,99.52,99.82,100.34,100.5,100.71]],[0,"嘴上卻少了那一遍",102.77,[101.1,101.28,101.45,101.67,101.92,102.08,102.21,102.38]],[1,"陪著我輕狂 守著我周全",106.95,[102.77,102.93,103.34,103.5,103.93,104.61,105.02,105.43,105.75,105.9]],[0,"陪我航向遠方 也替我顧著岸",111.47,[106.95,107.57,107.83,108.02,108.38,108.62,109.32,109.5,109.96,110.26,110.38,110.7]],[0,"你說這樣子 風雨也平安",116.87,[112.06,112.66,112.82,113.03,113.41,114.05,114.66,115.05,115.22,115.73]],[0,"明明你也怕 卻往我身前站",121.86,[116.87,117.51,117.64,118.05,118.22,118.63,119.03,119.41,119.84,120.17,120.38]],[1,"你怕給得不夠 我怕說得太晚",124.27,[121.86,122.01,122.17,122.29,122.45,122.63,122.77,122.91,123.06,123.22,123.35,123.54]],[0,"該低頭的人 其實在這邊",126.47,[124.27,124.55,124.69,124.84,124.97,125.14,125.3,125.46,125.61,125.76]],[0,"我把話說重 你把聲音放軟",128.62,[126.47,126.81,126.97,127.11,127.26,127.56,127.71,127.84,128.01,128.14,128.34]],[0,"風雨因我而起 你卻牽著我不肯走遠",131.91,[128.62,128.93,129.05,129.22,129.35,129.52,129.63,129.77,130.07,130.2,130.42,130.57,130.86,131.06,131.18]],[0,"往後心裡再大的雨 落到你肩上以前",136.31,[131.92,132.08,132.3,132.9,133.11,133.49,133.84,134.02,134.44,134.6,134.82,135.08,135.3,135.7,135.82]],[0,"先放晴 先等你 笑彎了眼",139.81,[136.31,136.97,137.1,137.51,137.92,138.4,138.53,138.98,139.24,139.5]],[1,"我寫過萬語千言",143.49,[140.87,141.34,141.62,141.84,142.3,142.41,143.1]],[0,"最好的兩行 一行俊朗 一行甜",145.86,[143.49,143.77,143.88,144.05,144.22,144.33,144.49,144.67,144.8,144.99,145.14,145.37]],[0,"你把自己落成春泥 養我們滿園的春天",148.69,[145.86,146.0,146.15,146.28,146.42,146.58,146.74,146.9,147.2,147.66,147.79,147.92,148.1,148.21,148.41,148.54]],[0,"往後換我 護你們三個周全",152.65,[148.69,149.03,149.12,149.33,149.44,149.6,149.74,149.92,150.18,150.4,150.72]],[1,"你一手王訣 一手羿心",157.35,[152.65,153.32,153.51,153.98,154.32,155.09,155.31,155.67,156.16]],[0,"陪著我們胡鬧 滿眼都是笑",161.75,[157.35,157.82,158.28,158.51,158.61,159.0,159.47,160.22,160.58,160.84,161.03]],[0,"你說這樣子 風雨也平安",167.29,[162.48,163.07,163.22,163.45,163.82,164.45,165.06,165.45,165.66,165.9]],[0,"明明你也怕 卻往我們身前站",171.51,[167.29,167.92,168.06,168.45,168.66,169.04,169.45,169.56,169.84,170.21,170.32,170.57]],[1,"往後人潮裡 牽你的手 坦坦然然",176.82,[172.04,172.4,172.65,172.8,172.96,173.18,173.53,173.68,174.17,174.3,174.53,174.9,175.18]],[0,"那兩個字 說得再輕 再慢",181.66,[176.82,177.3,177.6,177.82,178.24,178.87,179.0,179.42,179.62,180.06]],[0,"也是我心底 最深的波瀾",186.48,[181.66,182.1,182.4,182.62,183.29,183.59,183.79,184.22,184.41,185.1]],[0,"你把此生的晴天 都牽到我與孩子面前",191.78,[186.48,186.87,187.06,187.25,187.35,187.54,187.74,188.29,188.62,188.91,189.34,189.75,189.92,190.27,190.94,191.05]],[0,"原來你也一樣 努力放情 才有這一路藍天",197.4,[191.78,192.06,192.32,193.09,193.4,193.82,194.3,194.42,194.61,195.16,195.3,195.69,196.1,196.26,196.7,196.82,197.1]],[0,"答應你的 我一天一天還",203.15,[199.11,199.46,199.6,199.78,200.39,200.68,200.96,201.58,201.68,202.0]],[1,"我回來了",204.85,[204.09,204.43,204.54,204.7]],[0,"老婆",205.77,[205.3,205.62]]];
+const LEAD = 0.10;          // 字幕比歌聲早一點點亮起
+const audio = document.getElementById('audio');
+const stage = document.getElementById('stage');
+const box = document.getElementById('lyrics');
+const seek = document.getElementById('seek');
+const timeEl = document.getElementById('time');
+const toggle = document.getElementById('toggle');
+const fsBtn = document.getElementById('fs');
+const note = document.getElementById('note');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---- 建立歌詞 ---- */
+const rows = LINES.map(([gap, text, end, c], i) => {
+  const p = document.createElement('p');
+  p.className = 'line' + (gap ? ' gap' : '');
+  const chars = [];
+  let k = 0;
+  for (const phrase of text.split(' ')) {
+    const ph = document.createElement('span'); ph.className = 'ph';
+    for (const ch of phrase) {
+      const s = document.createElement('span'); s.className = 'ch'; s.textContent = ch;
+      ph.appendChild(s); chars.push(s); k++;
+    }
+    p.appendChild(ph); p.appendChild(document.createTextNode(' '));
+  }
+  p.addEventListener('click', () => { audio.currentTime = Math.max(0, c[0] - 0.25); if (audio.paused) play(); hold = 0; });
+  box.appendChild(p);
+  return { el: p, chars, c, start: c[0], end };
+});
+
+/* ---- 播放控制 ---- */
+const fmt = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+let dur = 218.7, wake = null;
+audio.addEventListener('loadedmetadata', () => { if (isFinite(audio.duration)) { dur = audio.duration; seek.max = dur; } });
+function play() {
+  const pr = audio.play();
+  if (pr) pr.catch(() => { note.textContent = '無法自動播放，請再按一次播放。'; document.body.classList.remove('started'); });
+}
+document.getElementById('start').addEventListener('click', () => {
+  note.textContent = '';
+  if (audio.ended || audio.currentTime > dur - 0.5) audio.currentTime = 0;
+  document.body.classList.add('started');
+  play(); poke();
+});
+toggle.addEventListener('click', () => audio.paused ? play() : audio.pause());
+audio.addEventListener('play', () => {
+  document.body.classList.add('playing'); toggle.setAttribute('aria-label', '暫停');
+  if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => wake = w).catch(() => {});
+  poke();
+});
+audio.addEventListener('pause', () => {
+  document.body.classList.remove('playing'); toggle.setAttribute('aria-label', '播放');
+  if (wake) { wake.release().catch(() => {}); wake = null; }
+  poke();
+});
+audio.addEventListener('ended', () => {
+  document.getElementById('startLabel').textContent = '再聽一次';
+  document.body.classList.remove('started');
+});
+audio.addEventListener('error', () => {
+  note.textContent = '音檔載入失敗，請確認 zhouquan.mp3 與這個網頁放在同一個資料夾。';
+  document.body.classList.remove('started');
+});
+let dragging = false;
+seek.addEventListener('input', () => { dragging = true; audio.currentTime = +seek.value; hold = 0; });
+seek.addEventListener('change', () => { dragging = false; });
+
+/* ---- 全螢幕 ---- */
+const root = document.documentElement;
+const reqFs = root.requestFullscreen || root.webkitRequestFullscreen;
+const exitFs = document.exitFullscreen || document.webkitExitFullscreen;
+const isFs = () => document.fullscreenElement || document.webkitFullscreenElement;
+if (reqFs && exitFs) {
+  fsBtn.hidden = false;
+  fsBtn.addEventListener('click', toggleFs);
+}
+function toggleFs() { if (!reqFs) return; try { const r = isFs() ? exitFs.call(document) : reqFs.call(root); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
+
+/* ---- 控制列自動隱藏 ---- */
+let idleTimer = 0;
+function poke() {
+  document.body.classList.remove('idle');
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => { if (!audio.paused && !bar.matches(':focus-within:not(:hover)') ) document.body.classList.add('idle'); }, 3200);
+}
+const bar = document.getElementById('bar');
+['pointermove', 'pointerdown', 'keydown', 'touchstart'].forEach(e => addEventListener(e, poke, { passive: true }));
+
+/* ---- 鍵盤 ---- */
+addEventListener('keydown', e => {
+  if (!document.body.classList.contains('started')) return;
+  if (e.target === seek && (e.key.startsWith('Arrow') || e.key === ' ')) return;
+  if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); audio.paused ? play() : audio.pause(); }
+  else if (e.key === 'ArrowRight') { audio.currentTime = Math.min(dur, audio.currentTime + 5); hold = 0; }
+  else if (e.key === 'ArrowLeft') { audio.currentTime = Math.max(0, audio.currentTime - 5); hold = 0; }
+  else if (e.key === 'f' || e.key === 'F') toggleFs();
+});
+
+/* ---- 手動捲動時，暫停自動跟隨幾秒 ---- */
+let hold = 0;
+const userScroll = () => { hold = performance.now() + 3500; };
+stage.addEventListener('wheel', userScroll, { passive: true });
+stage.addEventListener('touchmove', userScroll, { passive: true });
+
+/* ---- 同步 ---- */
+let cur = -1, lastP = -1, lastSec = -1, wasHeld = false;
+function centre(i, instant) {
+  const el = rows[Math.max(0, i)].el;
+  const top = el.offsetTop + el.offsetHeight / 2 - stage.clientHeight * 0.45;
+  stage.scrollTo({ top, behavior: instant || reduce ? 'auto' : 'smooth' });
+}
+function frame() {
+  const t = audio.currentTime + LEAD;
+  // 目前這一句：最後一個已經開始的句子
+  let i = -1;
+  for (let n = 0; n < rows.length; n++) { if (t >= rows[n].start - 0.12) i = n; else break; }
+  if (i !== cur) {
+    if (cur >= 0) { rows[cur].el.classList.remove('on'); }
+    if (i >= 0) rows[i].el.classList.add('on');
+    const jump = Math.abs(i - cur) > 2;
+    cur = i;
+    if (performance.now() > hold) centre(i, jump);
+  }
+  const held = performance.now() <= hold;
+  if (wasHeld && !held) centre(cur, false);
+  wasHeld = held;
+  if (cur >= 0) {
+    const r = rows[cur], c = r.c;
+    for (let k = 0; k < c.length; k++) {
+      const next = k + 1 < c.length ? c[k + 1] : Math.max(r.end, c[k] + 0.3);
+      const span = Math.min(Math.max(next - c[k], 0.1), 0.9);
+      const f = Math.min(1, Math.max(0, (t - c[k]) / span));
+      const s = r.chars[k];
+      if (s._f !== f) { s._f = f; s.style.setProperty('--f', f.toFixed(3)); }
+    }
+  }
+  // 天色：前段風雨，橋段之後逐漸放晴
+  const a = audio.currentTime;
+  const p = Math.min(1, Math.max(0, (a - 40) / (197 - 40)));
+  const eased = p * p * (3 - 2 * p);
+  if (Math.abs(eased - lastP) > 0.002) { lastP = eased; root.style.setProperty('--p', eased.toFixed(3)); }
+  const sec = Math.floor(a);
+  if (sec !== lastSec) { lastSec = sec; timeEl.textContent = fmt(a) + ' / ' + fmt(dur); }
+  if (!dragging) { seek.value = a; }
+  seek.style.setProperty('--v', (a / dur * 100).toFixed(2) + '%');
+  requestAnimationFrame(frame);
+}
+addEventListener('resize', () => centre(cur, true));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => centre(cur, true));
+centre(-1, true);
+requestAnimationFrame(frame);
+
+/* ---- 鎖定畫面／耳機的媒體資訊 ---- */
+if ('mediaSession' in navigator) {
+  navigator.mediaSession.metadata = new MediaMetadata({ title: '周全', artwork: [{ src: 'cover.jpg', sizes: '360x360', type: 'image/jpeg' }] });
+}
+</script>
+</body>
+</html>
