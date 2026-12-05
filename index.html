@@ -33,6 +33,7 @@ body{
   overflow:hidden;-webkit-font-smoothing:antialiased;
   -webkit-tap-highlight-color:transparent;
 }
+button{font:inherit;color:inherit}
 
 /* ---------- 天色：從風雨夜慢慢放晴 ---------- */
 .sky,.sky i{position:fixed;inset:0;display:block}
@@ -88,6 +89,23 @@ body:not(.playing) .sky .rain{animation-play-state:paused}
 }
 @media (hover:hover){.line:not(.on):hover{color:rgba(246,239,225,.62)}}
 
+/* ---------- 上方：回選單 ---------- */
+.top{
+  position:fixed;left:0;right:0;top:0;z-index:3;
+  padding:max(.9rem,env(safe-area-inset-top)) max(1.1rem,env(safe-area-inset-right)) 1.6rem max(1.1rem,env(safe-area-inset-left));
+  background:linear-gradient(180deg,rgba(8,14,22,.42),rgba(8,14,22,0));
+  transition:opacity .5s;
+}
+.back{
+  display:inline-flex;align-items:center;gap:.6em;min-height:2.75rem;padding:0 1.1em 0 .8em;
+  border:0;border-radius:99px;background:rgba(246,239,225,.12);cursor:pointer;
+  font-size:.95rem;letter-spacing:.08em;max-width:100%;
+}
+.back:hover{background:rgba(246,239,225,.22)}
+.back svg{flex:none;width:1.1rem;height:1.1rem;fill:currentColor}
+.back span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.back em{font-style:normal;color:rgba(246,239,225,.66);margin-left:.6em}
+
 /* ---------- 控制列 ---------- */
 .bar{
   position:fixed;left:0;right:0;bottom:0;z-index:3;
@@ -97,7 +115,7 @@ body:not(.playing) .sky .rain{animation-play-state:paused}
   font-size:.92rem;font-variant-numeric:tabular-nums;letter-spacing:.02em;
   transition:opacity .5s;
 }
-body.idle .bar{opacity:0;pointer-events:none}
+body.idle .bar,body.idle .top{opacity:0;pointer-events:none}
 body.idle{cursor:none}
 .btn{
   flex:none;width:2.75rem;height:2.75rem;border-radius:50%;border:0;
@@ -124,130 +142,178 @@ input[type=range]::-webkit-slider-thumb{
 input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--sun);border:0}
 :focus-visible{outline:2px solid var(--sun);outline-offset:3px}
 
-/* ---------- 開場 ---------- */
-.cover{
-  position:fixed;inset:0;z-index:5;display:grid;place-items:center;
+/* ---------- 選歌 ---------- */
+.menu{
+  position:fixed;inset:0;z-index:5;overflow-y:auto;
+  display:flex;flex-direction:column;align-items:center;
+  padding:max(2rem,env(safe-area-inset-top)) 1.4rem max(2rem,env(safe-area-inset-bottom));
   background:#0b141e;transition:opacity .9s ease,visibility 0s .9s;
 }
-.cover::before{
-  content:"";position:absolute;inset:-6%;
-  background:url(cover.jpg) center/cover no-repeat;filter:blur(26px) saturate(1.1);opacity:.5;
+.menu-bg,.menu-bg i{position:fixed;inset:0;display:block;pointer-events:none}
+.menu-bg i{inset:-6%;background:center/cover no-repeat;filter:blur(30px) saturate(1.1);opacity:0;transition:opacity .8s}
+.menu-bg i.show{opacity:.5}
+.menu-bg::after{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(9,16,25,.3),rgba(9,16,25,.88) 80%)}
+body.started .menu{opacity:0;visibility:hidden;pointer-events:none}
+.menu-in{position:relative;z-index:1;margin:auto 0;width:100%;display:flex;flex-direction:column;align-items:center;gap:clamp(1.6rem,5vmin,3rem)}
+.menu h1{font-weight:600;font-size:clamp(1rem,2.6vmin,1.25rem);letter-spacing:.42em;text-indent:.42em;color:rgba(246,239,225,.8)}
+.songs{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(1.2rem,5vw,4.2rem);width:100%}
+.card{
+  display:flex;flex-direction:column;align-items:flex-start;gap:1rem;text-align:left;
+  width:clamp(11rem,36vmin,19rem);padding:0;border:0;background:none;cursor:pointer;
 }
-.cover::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(9,16,25,.25),rgba(9,16,25,.86) 78%)}
-body.started .cover{opacity:0;visibility:hidden;pointer-events:none}
-.cover-in{
-  position:relative;z-index:1;display:flex;align-items:center;gap:clamp(1.6rem,6vw,4.5rem);
-  padding:2rem;max-width:100%;
+.card img{
+  display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:4px;
+  box-shadow:0 1.4rem 3.4rem rgba(0,0,0,.55);
+  transition:transform .35s cubic-bezier(.2,.7,.2,1);
 }
-.cover img{
-  width:clamp(8.5rem,34vmin,19rem);height:auto;aspect-ratio:1;object-fit:cover;border-radius:4px;
-  box-shadow:0 1.6rem 4rem rgba(0,0,0,.55);
+.card:hover img,.card:focus-visible img{transform:translateY(-6px)}
+.card-txt{display:grid;grid-template-columns:1fr auto;align-items:end;column-gap:1rem;width:100%}
+.card .ttl{font-weight:900;font-size:clamp(2.2rem,8.5vmin,4.4rem);line-height:1.05;letter-spacing:.06em}
+.card .ver{grid-column:1;font-size:clamp(.95rem,2.3vmin,1.15rem);letter-spacing:.2em;color:var(--sun);min-height:1.5em;margin-top:.35em}
+.card .len{
+  grid-column:2;grid-row:1 / span 2;align-self:end;
+  display:inline-flex;align-items:center;gap:.5em;
+  font-size:.92rem;font-variant-numeric:tabular-nums;color:rgba(246,239,225,.78);
 }
-.cover-txt{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(1.1rem,3.2vmin,2rem)}
-.cover h1{
-  font-weight:900;font-size:clamp(4rem,19vmin,10.5rem);line-height:1;letter-spacing:.06em;
-  color:var(--paper);
-}
-.cover p{font-size:clamp(.98rem,2.5vmin,1.3rem);letter-spacing:.14em;color:rgba(246,239,225,.78)}
-.start{
-  font:inherit;font-size:clamp(1rem,2.5vmin,1.2rem);letter-spacing:.3em;text-indent:.3em;
-  padding:.85em 2.1em;border-radius:99px;border:0;cursor:pointer;
-  background:var(--sun);color:#1c1408;
-  display:inline-flex;align-items:center;gap:.7em;
-}
-.start svg{width:.9em;height:.9em;fill:currentColor}
-.start:hover{background:#f7d096}
-.note{position:relative;z-index:1;font-size:.85rem;letter-spacing:.06em;color:#ffd9a8}
+.card .len svg{width:2.4rem;height:2.4rem;padding:.72rem;border-radius:50%;background:var(--sun);fill:#1c1408}
+.note{font-size:.9rem;letter-spacing:.06em;color:#ffd9a8;text-align:center}
 .note:empty{display:none}
 @media (max-width:640px) and (orientation:portrait){
-  .cover-in{flex-direction:column;text-align:center}
-  .cover-txt{align-items:center}
+  .songs{flex-direction:column;align-items:stretch;gap:1.5rem;max-width:26rem}
+  .card{flex-direction:row;align-items:center;width:100%;gap:1.1rem}
+  .card img{width:34%;flex:none}
+  .card .ttl{font-size:clamp(2rem,10vw,2.8rem)}
+  .card-txt{grid-template-columns:1fr;row-gap:.2rem}
+  .card .len{grid-column:1;grid-row:auto;margin-top:.5rem;justify-self:start}
+  .card .len svg{width:2rem;height:2rem;padding:.6rem}
 }
 @media (prefers-reduced-motion:reduce){
   .sky .rain{animation:none}
   .line{transition:color .2s}
-  .cover{transition:none}
+  .menu,.menu-bg i,.card img{transition:none}
 }
 </style>
 </head>
-<body class="idle-off">
+<body>
 <div class="sky" aria-hidden="true"><i class="clear"></i><i class="glow"></i><i class="rain"></i></div>
 
 <main class="stage" id="stage"><div class="lyrics" id="lyrics"></div></main>
+
+<div class="top" id="top">
+  <button class="back" id="back" type="button" aria-label="回到選歌">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v2H4zM4 11h16v2H4zM4 16h10v2H4z"/></svg>
+    <span id="now"></span>
+  </button>
+</div>
 
 <div class="bar" id="bar">
   <button class="btn" id="toggle" type="button" aria-label="播放">
     <svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>
     <svg class="pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h4.2v15H6zM13.8 4.5H18v15h-4.2z"/></svg>
   </button>
-  <span class="time" id="time">0:00 / 3:38</span>
-  <input type="range" id="seek" min="0" max="218.7" step="0.1" value="0" aria-label="播放進度">
+  <span class="time" id="time">0:00 / 0:00</span>
+  <input type="range" id="seek" min="0" max="100" step="0.1" value="0" aria-label="播放進度">
   <button class="btn" id="fs" type="button" aria-label="全螢幕" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v2H6v4H4zM14 4h6v6h-2V6h-4zM4 14h2v4h4v2H4zM18 14h2v6h-6v-2h4z"/></svg>
   </button>
 </div>
 
-<section class="cover" id="cover">
-  <div class="cover-in">
-    <img src="cover.jpg" alt="《周全》封面" width="360" height="360">
-    <div class="cover-txt">
-      <h1>周全</h1>
-      <p>陪著我輕狂　守著我周全</p>
-      <button class="start" id="start" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg><span id="startLabel">播放</span></button>
-      <span class="note" id="note" role="status"></span>
-    </div>
+<section class="menu" id="menu" aria-label="選歌">
+  <div class="menu-bg" id="menuBg" aria-hidden="true"></div>
+  <div class="menu-in">
+    <h1>選一首歌</h1>
+    <div class="songs" id="songs"></div>
+    <span class="note" id="note" role="status"></span>
   </div>
 </section>
 
-<audio id="audio" src="zhouquan.mp3" preload="auto"></audio>
+<audio id="audio" preload="none"></audio>
 
 <script>
-/* 每句：[段落首句, 歌詞, 收尾秒數, 每個字的起唱秒數] */
-const LINES = [[0,"陪著我輕狂 守著我周全",5.63,[1.63,2.14,2.52,2.74,3.2,3.79,4.22,4.57,4.69,5.02]],[0,"陪我航向遠方 也替我顧著岸",10.26,[6.16,6.62,7.03,7.26,7.58,7.86,8.53,8.67,9.16,9.46,9.62,9.94]],[0,"你說這樣子 風雨也平安",16.05,[11.26,11.86,12.02,12.21,12.59,13.3,13.82,14.23,14.42,14.6]],[0,"明明你也怕 卻往我身前站",19.85,[16.06,16.5,16.69,17.25,17.42,17.82,18.34,18.72,19.03,19.18,19.36]],[1,"路把人帶遠 心卻往回趕",24.43,[21.46,21.83,22.09,22.2,22.6,22.94,23.1,23.33,23.62,23.88]],[0,"想把一路風塵 換你一個臂彎",29.33,[25.6,26.06,26.2,26.42,26.86,27.18,27.3,27.62,27.9,28.18,28.37,28.7]],[0,"一路把重逢 排練得多勇敢",34.67,[30.46,31.09,31.34,31.54,31.86,32.28,32.9,33.02,33.2,33.62,33.81]],[0,"門一開 卻只一聲 欸 說得那樣淡",39.09,[34.67,35.25,35.54,35.72,35.88,36.3,36.52,37.07,37.41,37.82,38.01,38.42,38.62]],[1,"滿腹經綸詩篇 下筆萬語千言",45.11,[40.34,40.92,41.14,41.45,41.66,41.85,42.66,43.22,43.43,43.95,44.1,44.46]],[0,"卻讓一句溫柔 躲了這些年",49.65,[45.11,45.66,46.08,46.22,46.54,46.98,47.31,47.53,47.69,47.91,48.34]],[1,"陪著我輕狂 守著我周全",53.61,[49.65,50.14,50.49,50.63,51.22,51.68,52.12,52.52,52.7,53.03]],[0,"陪我航向遠方 也替我顧著岸",58.48,[54.15,54.77,55.1,55.22,55.54,55.81,56.53,56.74,57.16,57.3,57.48,57.85]],[0,"你說這樣子 風雨也平安",64.08,[59.26,59.86,60.02,60.26,60.53,61.24,61.9,62.24,62.46,62.66]],[0,"明明你也怕 卻往我身前站",68.26,[64.08,64.71,64.84,65.25,65.46,65.84,66.24,66.6,67.03,67.18,67.37]],[1,"這些我欠你的 容我慢慢還",71.23,[68.26,69.02,69.16,69.34,69.66,69.84,69.98,70.2,70.41,70.74,70.96]],[0,"欠你人潮裡 牽著手的坦然",73.65,[71.23,71.62,71.9,72.06,72.16,72.4,72.51,72.63,72.98,73.14,73.36]],[0,"欠你那一聲 遲了多年的呼喚",76.83,[73.65,74.02,74.16,74.39,74.63,74.76,75.02,75.21,75.55,75.81,76.13,76.41]],[0,"從今天起 一天一天還",78.92,[76.83,77.02,77.14,77.31,77.46,77.6,77.79,77.92,78.08]],[1,"你像一枝細柳 經不起風寒",81.06,[78.92,79.1,79.33,79.42,79.58,79.7,79.88,80.16,80.32,80.46,80.61]],[0,"卻想替我這座山 卸下滿身疲倦",83.59,[81.07,81.18,81.32,81.48,81.72,81.81,81.94,82.26,82.41,82.53,82.68,82.84,83.01]],[0,"人間那麼大 你茫然 也沒有答案",85.85,[83.59,83.91,84.06,84.18,84.38,84.51,84.64,84.78,84.97,85.13,85.25,85.37,85.54]],[0,"卻敢光著腳丫 走在我身邊 就心安",88.13,[85.85,86.02,86.16,86.31,86.46,86.62,86.75,86.98,87.07,87.21,87.3,87.68,87.82,87.96]],[0,"這樣純粹的你 世界由我來擔",91.74,[88.13,88.37,88.55,88.7,88.91,89.04,89.14,89.28,89.61,90.02,90.74,91.15]],[1,"你眼裡那麼窄 只夠我一人站",95.32,[92.52,93.05,93.2,93.37,93.5,93.77,93.9,94.09,94.42,94.55,94.74,95.03]],[0,"也盼我眼中 只有你最好看",97.92,[95.32,95.49,95.6,95.87,96.17,96.49,96.66,96.77,96.95,97.23,97.38]],[0,"這句話 我心裡早說過千遍",101.1,[97.92,98.29,98.42,98.7,98.92,99.31,99.52,99.82,100.34,100.5,100.71]],[0,"嘴上卻少了那一遍",102.77,[101.1,101.28,101.45,101.67,101.92,102.08,102.21,102.38]],[1,"陪著我輕狂 守著我周全",106.95,[102.77,102.93,103.34,103.5,103.93,104.61,105.02,105.43,105.75,105.9]],[0,"陪我航向遠方 也替我顧著岸",111.47,[106.95,107.57,107.83,108.02,108.38,108.62,109.32,109.5,109.96,110.26,110.38,110.7]],[0,"你說這樣子 風雨也平安",116.87,[112.06,112.66,112.82,113.03,113.41,114.05,114.66,115.05,115.22,115.73]],[0,"明明你也怕 卻往我身前站",121.86,[116.87,117.51,117.64,118.05,118.22,118.63,119.03,119.41,119.84,120.17,120.38]],[1,"你怕給得不夠 我怕說得太晚",124.27,[121.86,122.01,122.17,122.29,122.45,122.63,122.77,122.91,123.06,123.22,123.35,123.54]],[0,"該低頭的人 其實在這邊",126.47,[124.27,124.55,124.69,124.84,124.97,125.14,125.3,125.46,125.61,125.76]],[0,"我把話說重 你把聲音放軟",128.62,[126.47,126.81,126.97,127.11,127.26,127.56,127.71,127.84,128.01,128.14,128.34]],[0,"風雨因我而起 你卻牽著我不肯走遠",131.91,[128.62,128.93,129.05,129.22,129.35,129.52,129.63,129.77,130.07,130.2,130.42,130.57,130.86,131.06,131.18]],[0,"往後心裡再大的雨 落到你肩上以前",136.31,[131.92,132.08,132.3,132.9,133.11,133.49,133.84,134.02,134.44,134.6,134.82,135.08,135.3,135.7,135.82]],[0,"先放晴 先等你 笑彎了眼",139.81,[136.31,136.97,137.1,137.51,137.92,138.4,138.53,138.98,139.24,139.5]],[1,"我寫過萬語千言",143.49,[140.87,141.34,141.62,141.84,142.3,142.41,143.1]],[0,"最好的兩行 一行俊朗 一行甜",145.86,[143.49,143.77,143.88,144.05,144.22,144.33,144.49,144.67,144.8,144.99,145.14,145.37]],[0,"你把自己落成春泥 養我們滿園的春天",148.69,[145.86,146.0,146.15,146.28,146.42,146.58,146.74,146.9,147.2,147.66,147.79,147.92,148.1,148.21,148.41,148.54]],[0,"往後換我 護你們三個周全",152.65,[148.69,149.03,149.12,149.33,149.44,149.6,149.74,149.92,150.18,150.4,150.72]],[1,"你一手王訣 一手羿心",157.35,[152.65,153.32,153.51,153.98,154.32,155.09,155.31,155.67,156.16]],[0,"陪著我們胡鬧 滿眼都是笑",161.75,[157.35,157.82,158.28,158.51,158.61,159.0,159.47,160.22,160.58,160.84,161.03]],[0,"你說這樣子 風雨也平安",167.29,[162.48,163.07,163.22,163.45,163.82,164.45,165.06,165.45,165.66,165.9]],[0,"明明你也怕 卻往我們身前站",171.51,[167.29,167.92,168.06,168.45,168.66,169.04,169.45,169.56,169.84,170.21,170.32,170.57]],[1,"往後人潮裡 牽你的手 坦坦然然",176.82,[172.04,172.4,172.65,172.8,172.96,173.18,173.53,173.68,174.17,174.3,174.53,174.9,175.18]],[0,"那兩個字 說得再輕 再慢",181.66,[176.82,177.3,177.6,177.82,178.24,178.87,179.0,179.42,179.62,180.06]],[0,"也是我心底 最深的波瀾",186.48,[181.66,182.1,182.4,182.62,183.29,183.59,183.79,184.22,184.41,185.1]],[0,"你把此生的晴天 都牽到我與孩子面前",191.78,[186.48,186.87,187.06,187.25,187.35,187.54,187.74,188.29,188.62,188.91,189.34,189.75,189.92,190.27,190.94,191.05]],[0,"原來你也一樣 努力放情 才有這一路藍天",197.4,[191.78,192.06,192.32,193.09,193.4,193.82,194.3,194.42,194.61,195.16,195.3,195.69,196.1,196.26,196.7,196.82,197.1]],[0,"答應你的 我一天一天還",203.15,[199.11,199.46,199.6,199.78,200.39,200.68,200.96,201.58,201.68,202.0]],[1,"我回來了",204.85,[204.09,204.43,204.54,204.7]],[0,"老婆",205.77,[205.3,205.62]]];
+/* 每首歌的 lines：[段落首句, 歌詞, 收尾秒數, 每個字的起唱秒數]
+   要加歌：在 SONGS 再放一筆，音檔與封面放在同一個資料夾。 */
+const SONGS = [{"id":"zhouquan","title":"周全","version":"","src":"zhouquan.mp3","cover":"cover.jpg","dur":218.68,"lines":[[0,"陪著我輕狂 守著我周全",5.63,[1.63,2.14,2.52,2.74,3.2,3.79,4.22,4.57,4.69,5.02]],[0,"陪我航向遠方 也替我顧著岸",10.26,[6.16,6.62,7.03,7.26,7.58,7.86,8.53,8.67,9.16,9.46,9.62,9.94]],[0,"你說這樣子 風雨也平安",16.05,[11.26,11.86,12.02,12.21,12.59,13.3,13.82,14.23,14.42,14.6]],[0,"明明你也怕 卻往我身前站",19.85,[16.06,16.5,16.69,17.25,17.42,17.82,18.34,18.72,19.03,19.18,19.36]],[1,"路把人帶遠 心卻往回趕",24.43,[21.46,21.83,22.09,22.2,22.6,22.94,23.1,23.33,23.62,23.88]],[0,"想把一路風塵 換你一個臂彎",29.33,[25.6,26.06,26.2,26.42,26.86,27.18,27.3,27.62,27.9,28.18,28.37,28.7]],[0,"一路把重逢 排練得多勇敢",34.67,[30.46,31.09,31.34,31.54,31.86,32.28,32.9,33.02,33.2,33.62,33.81]],[0,"門一開 卻只一聲 欸 說得那樣淡",39.09,[34.67,35.25,35.54,35.72,35.88,36.3,36.52,37.07,37.41,37.82,38.01,38.42,38.62]],[1,"滿腹經綸詩篇 下筆萬語千言",45.11,[40.34,40.92,41.14,41.45,41.66,41.85,42.66,43.22,43.43,43.95,44.1,44.46]],[0,"卻讓一句溫柔 躲了這些年",49.65,[45.11,45.66,46.08,46.22,46.54,46.98,47.31,47.53,47.69,47.91,48.34]],[1,"陪著我輕狂 守著我周全",53.61,[49.65,50.14,50.49,50.63,51.22,51.68,52.12,52.52,52.7,53.03]],[0,"陪我航向遠方 也替我顧著岸",58.48,[54.15,54.77,55.1,55.22,55.54,55.81,56.53,56.74,57.16,57.3,57.48,57.85]],[0,"你說這樣子 風雨也平安",64.08,[59.26,59.86,60.02,60.26,60.53,61.24,61.9,62.24,62.46,62.66]],[0,"明明你也怕 卻往我身前站",68.26,[64.08,64.71,64.84,65.25,65.46,65.84,66.24,66.6,67.03,67.18,67.37]],[1,"這些我欠你的 容我慢慢還",71.23,[68.26,69.02,69.16,69.34,69.66,69.84,69.98,70.2,70.41,70.74,70.96]],[0,"欠你人潮裡 牽著手的坦然",73.65,[71.23,71.62,71.9,72.06,72.16,72.4,72.51,72.63,72.98,73.14,73.36]],[0,"欠你那一聲 遲了多年的呼喚",76.83,[73.65,74.02,74.16,74.39,74.63,74.76,75.02,75.21,75.55,75.81,76.13,76.41]],[0,"從今天起 一天一天還",78.92,[76.83,77.02,77.14,77.31,77.46,77.6,77.79,77.92,78.08]],[1,"你像一枝細柳 經不起風寒",81.06,[78.92,79.1,79.33,79.42,79.58,79.7,79.88,80.16,80.32,80.46,80.61]],[0,"卻想替我這座山 卸下滿身疲倦",83.59,[81.07,81.18,81.32,81.48,81.72,81.81,81.94,82.26,82.41,82.53,82.68,82.84,83.01]],[0,"人間那麼大 你茫然 也沒有答案",85.85,[83.59,83.91,84.06,84.18,84.38,84.51,84.64,84.78,84.97,85.13,85.25,85.37,85.54]],[0,"卻敢光著腳丫 走在我身邊 就心安",88.13,[85.85,86.02,86.16,86.31,86.46,86.62,86.75,86.98,87.07,87.21,87.3,87.68,87.82,87.96]],[0,"這樣純粹的你 世界由我來擔",91.74,[88.13,88.37,88.55,88.7,88.91,89.04,89.14,89.28,89.61,90.02,90.74,91.15]],[1,"你眼裡那麼窄 只夠我一人站",95.32,[92.52,93.05,93.2,93.37,93.5,93.77,93.9,94.09,94.42,94.55,94.74,95.03]],[0,"也盼我眼中 只有你最好看",97.92,[95.32,95.49,95.6,95.87,96.17,96.49,96.66,96.77,96.95,97.23,97.38]],[0,"這句話 我心裡早說過千遍",101.1,[97.92,98.29,98.42,98.7,98.92,99.31,99.52,99.82,100.34,100.5,100.71]],[0,"嘴上卻少了那一遍",102.77,[101.1,101.28,101.45,101.67,101.92,102.08,102.21,102.38]],[1,"陪著我輕狂 守著我周全",106.95,[102.77,102.93,103.34,103.5,103.93,104.61,105.02,105.43,105.75,105.9]],[0,"陪我航向遠方 也替我顧著岸",111.47,[106.95,107.57,107.83,108.02,108.38,108.62,109.32,109.5,109.96,110.26,110.38,110.7]],[0,"你說這樣子 風雨也平安",116.87,[112.06,112.66,112.82,113.03,113.41,114.05,114.66,115.05,115.22,115.73]],[0,"明明你也怕 卻往我身前站",121.86,[116.87,117.51,117.64,118.05,118.22,118.63,119.03,119.41,119.84,120.17,120.38]],[1,"你怕給得不夠 我怕說得太晚",124.27,[121.86,122.01,122.17,122.29,122.45,122.63,122.77,122.91,123.06,123.22,123.35,123.54]],[0,"該低頭的人 其實在這邊",126.47,[124.27,124.55,124.69,124.84,124.97,125.14,125.3,125.46,125.61,125.76]],[0,"我把話說重 你把聲音放軟",128.62,[126.47,126.81,126.97,127.11,127.26,127.56,127.71,127.84,128.01,128.14,128.34]],[0,"風雨因我而起 你卻牽著我不肯走遠",131.91,[128.62,128.93,129.05,129.22,129.35,129.52,129.63,129.77,130.07,130.2,130.42,130.57,130.86,131.06,131.18]],[0,"往後心裡再大的雨 落到你肩上以前",136.31,[131.92,132.08,132.3,132.9,133.11,133.49,133.84,134.02,134.44,134.6,134.82,135.08,135.3,135.7,135.82]],[0,"先放晴 先等你 笑彎了眼",139.81,[136.31,136.97,137.1,137.51,137.92,138.4,138.53,138.98,139.24,139.5]],[1,"我寫過萬語千言",143.49,[140.87,141.34,141.62,141.84,142.3,142.41,143.1]],[0,"最好的兩行 一行俊朗 一行甜",145.86,[143.49,143.77,143.88,144.05,144.22,144.33,144.49,144.67,144.8,144.99,145.14,145.37]],[0,"你把自己落成春泥 養我們滿園的春天",148.69,[145.86,146.0,146.15,146.28,146.42,146.58,146.74,146.9,147.2,147.66,147.79,147.92,148.1,148.21,148.41,148.54]],[0,"往後換我 護你們三個周全",152.65,[148.69,149.03,149.12,149.33,149.44,149.6,149.74,149.92,150.18,150.4,150.72]],[1,"你一手王訣 一手羿心",157.35,[152.65,153.32,153.51,153.98,154.32,155.09,155.31,155.67,156.16]],[0,"陪著我們胡鬧 滿眼都是笑",161.75,[157.35,157.82,158.28,158.51,158.61,159.0,159.47,160.22,160.58,160.84,161.03]],[0,"你說這樣子 風雨也平安",167.29,[162.48,163.07,163.22,163.45,163.82,164.45,165.06,165.45,165.66,165.9]],[0,"明明你也怕 卻往我們身前站",171.51,[167.29,167.92,168.06,168.45,168.66,169.04,169.45,169.56,169.84,170.21,170.32,170.57]],[1,"往後人潮裡 牽你的手 坦坦然然",176.82,[172.04,172.4,172.65,172.8,172.96,173.18,173.53,173.68,174.17,174.3,174.53,174.9,175.18]],[0,"那兩個字 說得再輕 再慢",181.66,[176.82,177.3,177.6,177.82,178.24,178.87,179.0,179.42,179.62,180.06]],[0,"也是我心底 最深的波瀾",186.48,[181.66,182.1,182.4,182.62,183.29,183.59,183.79,184.22,184.41,185.1]],[0,"你把此生的晴天 都牽到我與孩子面前",191.78,[186.48,186.87,187.06,187.25,187.35,187.54,187.74,188.29,188.62,188.91,189.34,189.75,189.92,190.27,190.94,191.05]],[0,"原來你也一樣 努力放情 才有這一路藍天",197.4,[191.78,192.06,192.32,193.09,193.4,193.82,194.3,194.42,194.61,195.16,195.3,195.69,196.1,196.26,196.7,196.82,197.1]],[0,"答應你的 我一天一天還",203.15,[199.11,199.46,199.6,199.78,200.39,200.68,200.96,201.58,201.68,202.0]],[1,"我回來了",204.85,[204.09,204.43,204.54,204.7]],[0,"老婆",205.77,[205.3,205.62]]]},{"id":"rock","title":"周全","version":"情歌搖滾","src":"zhouquan-rock.mp3","cover":"cover-rock.jpg","dur":329.54,"lines":[[0,"路把人帶遠 心卻往回趕",35.36,[29.96,30.46,30.68,30.95,31.38,32.94,33.54,34.18,34.46,34.86]],[0,"想把一路風塵 換你一個臂彎",41.02,[36.12,36.75,36.86,37.08,37.57,37.97,38.46,38.82,39.38,39.7,39.98,40.26]],[0,"一路把重逢 排練得多勇敢",49.49,[43.73,44.26,44.92,45.18,45.42,46.83,47.34,47.78,48.38,48.66,49.02]],[0,"門一開 卻只一聲 欸 說得那樣淡",55.0,[50.4,50.95,51.1,51.33,51.76,52.0,52.26,52.58,53.26,53.5,53.74,54.0,54.42]],[1,"滿腹經綸詩書 下筆萬語千言",63.22,[57.53,58.03,58.22,58.5,59.1,59.55,59.81,60.22,60.74,61.12,61.42,61.82]],[0,"卻讓一句溫柔 躲了這些年",71.4,[64.69,65.26,65.48,65.64,66.26,66.54,67.22,67.45,67.86,68.32,68.56]],[1,"陪著我輕狂 守著我周全",75.06,[71.4,71.84,72.06,72.38,72.83,73.16,73.76,73.97,74.14,74.34]],[0,"陪我航向遠方 也替我顧著岸",78.26,[75.07,75.44,75.66,75.98,76.22,76.34,76.85,76.98,77.2,77.52,77.68,77.92]],[0,"你說這樣子 風雨也平安",82.66,[79.0,79.5,79.76,79.92,80.16,80.83,81.26,81.6,81.74,81.99]],[0,"明明你也怕 卻往我身前站",85.54,[82.66,83.11,83.3,83.55,83.74,83.92,84.14,84.32,84.62,84.78,85.09]],[1,"這些我欠你的 容我慢慢還",89.55,[85.96,86.36,86.69,86.82,87.13,87.55,87.72,88.03,88.27,88.51,88.64]],[0,"欠你人潮裡 牽著手的坦然",92.83,[89.55,90.05,90.45,90.64,90.87,91.15,91.39,91.62,91.85,92.0,92.24]],[0,"欠你那一聲 遲了多年的呼喚",97.18,[93.11,93.63,93.9,94.02,94.25,94.44,94.68,94.92,95.19,95.64,96.06,96.32]],[0,"從今天起 一天一天還",103.65,[97.18,97.46,97.56,97.85,99.39,99.49,100.4,100.58,101.02]],[1,"你像一枝細柳 經不起風寒",114.14,[108.57,109.02,109.3,109.42,109.68,109.92,111.67,112.42,112.6,112.91,113.42]],[0,"卻想替我這座山 卸下滿身疲倦",120.07,[114.82,115.36,115.48,115.77,116.03,116.15,116.42,116.6,117.02,117.16,117.67,118.62,118.89]],[0,"人間那麼大 你茫然 也沒有答案",125.87,[121.98,122.52,122.77,122.97,123.22,123.43,123.7,123.82,124.3,124.51,124.74,124.98,125.38]],[0,"卻敢光著腳丫 走在我身邊 就心安",129.19,[125.87,126.1,126.34,126.51,126.78,127.01,127.25,127.36,127.54,127.9,128.0,128.22,128.48,128.7]],[0,"這樣純粹的你 世界由我來擔",134.85,[129.19,129.64,129.82,130.01,130.38,130.75,131.22,131.34,131.94,132.5,132.86,133.05]],[1,"你眼裡那麼窄 只夠我一人站",139.9,[136.1,136.62,136.83,137.09,137.31,137.44,137.97,138.4,138.61,138.8,139.05,139.26]],[0,"也盼我眼中 只有你最好看",143.31,[139.9,140.21,140.34,140.64,140.86,141.1,141.24,141.61,141.72,141.99,142.47]],[0,"這句話 我心裡早說過千遍",147.31,[143.31,143.79,143.94,144.28,144.56,144.72,145.59,145.92,146.19,146.43,146.89]],[0,"嘴上卻少了那一遍",150.53,[147.31,147.52,147.94,148.42,148.73,148.97,149.17,149.28]],[1,"陪著我輕狂 守著我周全",153.9,[150.53,150.75,151.0,151.22,151.64,152.0,152.57,152.79,153.02,153.25]],[0,"陪我航向遠方 也替我顧著岸",157.29,[153.9,154.32,154.51,154.81,155.09,155.22,155.71,155.93,156.06,156.37,156.52,156.78]],[0,"你說這樣子 風雨也平安",161.47,[157.8,158.31,158.66,158.76,159.07,159.65,160.08,160.3,160.44,160.83]],[0,"明明你也怕 卻往我身前站",170.21,[161.47,161.98,162.17,162.41,162.54,163.44,163.84,164.45,164.62,165.06,165.46]],[1,"你怕給得不夠 我怕說得太晚",201.12,[197.52,197.76,198.05,198.21,198.46,198.71,199.34,199.47,199.8,200.0,200.29,200.42]],[0,"該低頭的人 其實在這邊",204.1,[201.12,201.58,201.81,202.03,202.19,202.42,202.73,202.94,203.17,203.42]],[0,"我把話說重 你把聲音放軟",208.09,[204.38,204.9,205.07,205.65,205.82,206.47,206.6,206.94,207.17,207.37,207.78]],[0,"風雨因我而起 你卻牽著我不肯走遠",214.28,[208.09,208.5,208.8,208.97,209.16,209.32,209.72,210.24,210.45,210.64,211.22,211.47,211.62,211.84,212.33]],[0,"往後心裡再大的雨 落到你肩上以前",220.84,[215.16,215.59,215.95,216.15,216.38,216.61,216.81,217.0,217.65,218.17,218.37,218.61,218.86,219.22,219.42]],[0,"先放晴 先等你 笑彎了眼",228.39,[222.21,222.85,223.04,224.04,224.58,224.84,225.56,225.97,226.3,226.58]],[1,"我寫過萬語千言",232.89,[229.76,230.05,230.46,230.97,231.31,231.63,231.8]],[0,"最好的兩行 一行俊朗 一行甜",235.99,[232.89,233.39,233.59,233.85,234.0,234.28,234.48,234.74,234.88,235.16,235.38,235.52]],[0,"你把自己落成春泥 養我們滿園的春天",240.55,[236.67,237.22,237.41,237.63,237.85,238.04,238.33,238.54,238.68,238.86,239.01,239.18,239.44,239.66,239.89,240.1]],[0,"往後換我 護你們三個周全",247.27,[240.55,240.82,241.05,241.18,242.11,242.56,242.66,243.46,243.84,244.17,244.34]],[1,"陪著我輕狂 守著我周全",250.68,[247.27,247.52,247.72,247.97,248.39,248.76,249.26,249.55,249.74,250.0]],[0,"陪我航向遠方 也替我顧著岸",254.59,[250.68,251.03,251.28,251.62,251.82,251.96,252.4,252.66,252.8,253.12,253.28,253.49]],[0,"你說這樣子 風雨也平安",258.48,[254.59,255.14,255.36,255.51,255.82,256.46,256.92,257.19,257.33,257.57]],[0,"明明你也怕 卻往我身前站",261.66,[258.48,258.71,258.92,259.14,259.4,259.6,259.72,259.91,260.23,260.48,260.69]],[1,"往後人潮裡 牽你的手 坦坦然然",265.19,[261.66,262.02,262.53,262.75,262.99,263.24,263.62,263.76,264.08,264.31,264.56,264.66,264.91]],[0,"那兩個字 說得再輕 再慢",268.83,[265.19,265.64,265.76,266.06,266.18,266.78,267.04,267.22,267.43,267.87]],[0,"也是我心底 最深的波瀾",272.37,[268.83,269.12,269.28,269.7,269.82,270.7,271.25,271.47,271.7,271.91]],[0,"你把此生的晴天 都牽到我與孩子面前",279.15,[272.37,272.72,273.05,273.29,273.51,273.78,273.99,274.16,274.6,274.76,274.98,275.52,275.87,276.38,276.58,276.7]],[0,"原來你也一樣 努力放情 才有這一路藍天",286.79,[279.68,280.14,280.32,280.6,280.88,281.02,281.34,281.6,281.83,282.0,283.29,283.79,284.0,284.38,284.66,285.1,285.58]],[0,"答應你的 我一天一天還",294.71,[288.57,289.02,289.22,289.44,290.82,291.32,291.48,292.23,292.38,293.06]],[1,"老婆",299.52,[298.78,299.14]],[0,"我回來了",303.64,[302.71,303.17,303.26,303.46]]]}];
 const LEAD = 0.10;          // 字幕比歌聲早一點點亮起
-const audio = document.getElementById('audio');
-const stage = document.getElementById('stage');
-const box = document.getElementById('lyrics');
-const seek = document.getElementById('seek');
-const timeEl = document.getElementById('time');
-const toggle = document.getElementById('toggle');
-const fsBtn = document.getElementById('fs');
-const note = document.getElementById('note');
+const $ = id => document.getElementById(id);
+const audio = $('audio'), stage = $('stage'), box = $('lyrics'), seek = $('seek');
+const timeEl = $('time'), toggle = $('toggle'), fsBtn = $('fs'), note = $('note'), bar = $('bar');
+const root = document.documentElement;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 
-/* ---- 建立歌詞 ---- */
-const rows = LINES.map(([gap, text, end, c], i) => {
-  const p = document.createElement('p');
-  p.className = 'line' + (gap ? ' gap' : '');
-  const chars = [];
-  let k = 0;
-  for (const phrase of text.split(' ')) {
-    const ph = document.createElement('span'); ph.className = 'ph';
-    for (const ch of phrase) {
-      const s = document.createElement('span'); s.className = 'ch'; s.textContent = ch;
-      ph.appendChild(s); chars.push(s); k++;
-    }
-    p.appendChild(ph); p.appendChild(document.createTextNode(' '));
-  }
-  p.addEventListener('click', () => { audio.currentTime = Math.max(0, c[0] - 0.25); if (audio.paused) play(); hold = 0; });
-  box.appendChild(p);
-  return { el: p, chars, c, start: c[0], end };
+let song = null, rows = [], dur = 1, cur = -1, hold = 0, wake = null;
+
+/* ---- 選單 ---- */
+const bgs = SONGS.map(s => { const i = document.createElement('i'); i.style.backgroundImage = `url(${s.cover})`; $('menuBg').appendChild(i); return i; });
+const showBg = n => bgs.forEach((b, k) => b.classList.toggle('show', k === n));
+SONGS.forEach((s, n) => {
+  const b = document.createElement('button');
+  b.className = 'card'; b.type = 'button';
+  b.setAttribute('aria-label', `播放 ${s.title}${s.version ? ' ' + s.version : ''}，${fmt(s.dur)}`);
+  b.innerHTML = `<img src="${s.cover}" alt="" width="360" height="360">
+    <span class="card-txt"><span class="ttl"></span><span class="ver"></span>
+    <span class="len"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></span></span>`;
+  b.querySelector('.ttl').textContent = s.title;
+  b.querySelector('.ver').textContent = s.version || '';
+  b.querySelector('.len span').textContent = fmt(s.dur);
+  b.addEventListener('click', () => choose(n));
+  b.addEventListener('pointerenter', () => showBg(n));
+  b.addEventListener('focus', () => showBg(n));
+  $('songs').appendChild(b);
 });
+showBg(0);
+
+function choose(n) {
+  note.textContent = '';
+  const s = SONGS[n];
+  if (song !== s) load(s);
+  else if (audio.ended || audio.currentTime > dur - 0.5) audio.currentTime = 0;
+  document.body.classList.add('started');
+  play(); poke();
+}
+function load(s) {
+  song = s; dur = s.dur; cur = -1; hold = 0;
+  audio.src = s.src; audio.load();
+  seek.max = dur; seek.value = 0;
+  $('now').innerHTML = '';
+  $('now').append(s.title);
+  if (s.version) { const em = document.createElement('em'); em.textContent = s.version; $('now').appendChild(em); }
+  document.title = s.title + (s.version ? '－' + s.version : '');
+  box.textContent = '';
+  rows = s.lines.map(([gap, text, end, c]) => {
+    const p = document.createElement('p');
+    p.className = 'line' + (gap ? ' gap' : '');
+    const chars = [];
+    for (const phrase of text.split(' ')) {
+      const ph = document.createElement('span'); ph.className = 'ph';
+      for (const ch of phrase) {
+        const sp = document.createElement('span'); sp.className = 'ch'; sp.textContent = ch;
+        ph.appendChild(sp); chars.push(sp);
+      }
+      p.appendChild(ph); p.appendChild(document.createTextNode(' '));
+    }
+    p.addEventListener('click', () => { audio.currentTime = Math.max(0, c[0] - 0.25); if (audio.paused) play(); hold = 0; });
+    box.appendChild(p);
+    return { el: p, chars, c, start: c[0], end };
+  });
+  centre(-1, true);
+  if ('mediaSession' in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({ title: document.title, artwork: [{ src: s.cover, sizes: '360x360', type: 'image/jpeg' }] });
+  }
+}
+function toMenu() {
+  audio.pause();
+  document.body.classList.remove('started', 'idle');
+  if (song) showBg(SONGS.indexOf(song));
+}
+$('back').addEventListener('click', toMenu);
 
 /* ---- 播放控制 ---- */
-const fmt = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
-let dur = 218.7, wake = null;
 audio.addEventListener('loadedmetadata', () => { if (isFinite(audio.duration)) { dur = audio.duration; seek.max = dur; } });
 function play() {
   const pr = audio.play();
-  if (pr) pr.catch(() => { note.textContent = '無法自動播放，請再按一次播放。'; document.body.classList.remove('started'); });
+  if (pr) pr.catch(e => { if (e && e.name === 'AbortError') return; note.textContent = '無法播放，請再點一次歌曲。'; document.body.classList.remove('started'); });
 }
-document.getElementById('start').addEventListener('click', () => {
-  note.textContent = '';
-  if (audio.ended || audio.currentTime > dur - 0.5) audio.currentTime = 0;
-  document.body.classList.add('started');
-  play(); poke();
-});
 toggle.addEventListener('click', () => audio.paused ? play() : audio.pause());
 audio.addEventListener('play', () => {
   document.body.classList.add('playing'); toggle.setAttribute('aria-label', '暫停');
@@ -259,12 +325,10 @@ audio.addEventListener('pause', () => {
   if (wake) { wake.release().catch(() => {}); wake = null; }
   poke();
 });
-audio.addEventListener('ended', () => {
-  document.getElementById('startLabel').textContent = '再聽一次';
-  document.body.classList.remove('started');
-});
+audio.addEventListener('ended', toMenu);
 audio.addEventListener('error', () => {
-  note.textContent = '音檔載入失敗，請確認 zhouquan.mp3 與這個網頁放在同一個資料夾。';
+  if (!song) return;
+  note.textContent = `音檔載入失敗，請確認 ${song.src} 與這個網頁放在同一個資料夾。`;
   document.body.classList.remove('started');
 });
 let dragging = false;
@@ -272,14 +336,10 @@ seek.addEventListener('input', () => { dragging = true; audio.currentTime = +see
 seek.addEventListener('change', () => { dragging = false; });
 
 /* ---- 全螢幕 ---- */
-const root = document.documentElement;
 const reqFs = root.requestFullscreen || root.webkitRequestFullscreen;
 const exitFs = document.exitFullscreen || document.webkitExitFullscreen;
 const isFs = () => document.fullscreenElement || document.webkitFullscreenElement;
-if (reqFs && exitFs) {
-  fsBtn.hidden = false;
-  fsBtn.addEventListener('click', toggleFs);
-}
+if (reqFs && exitFs) { fsBtn.hidden = false; fsBtn.addEventListener('click', toggleFs); }
 function toggleFs() { if (!reqFs) return; try { const r = isFs() ? exitFs.call(document) : reqFs.call(root); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
 
 /* ---- 控制列自動隱藏 ---- */
@@ -287,9 +347,8 @@ let idleTimer = 0;
 function poke() {
   document.body.classList.remove('idle');
   clearTimeout(idleTimer);
-  idleTimer = setTimeout(() => { if (!audio.paused && !bar.matches(':focus-within:not(:hover)') ) document.body.classList.add('idle'); }, 3200);
+  idleTimer = setTimeout(() => { if (!audio.paused && document.body.classList.contains('started')) document.body.classList.add('idle'); }, 3200);
 }
-const bar = document.getElementById('bar');
 ['pointermove', 'pointerdown', 'keydown', 'touchstart'].forEach(e => addEventListener(e, poke, { passive: true }));
 
 /* ---- 鍵盤 ---- */
@@ -300,28 +359,30 @@ addEventListener('keydown', e => {
   else if (e.key === 'ArrowRight') { audio.currentTime = Math.min(dur, audio.currentTime + 5); hold = 0; }
   else if (e.key === 'ArrowLeft') { audio.currentTime = Math.max(0, audio.currentTime - 5); hold = 0; }
   else if (e.key === 'f' || e.key === 'F') toggleFs();
+  else if (e.key === 'Escape' && !isFs()) toMenu();
 });
 
 /* ---- 手動捲動時，暫停自動跟隨幾秒 ---- */
-let hold = 0;
 const userScroll = () => { hold = performance.now() + 3500; };
 stage.addEventListener('wheel', userScroll, { passive: true });
 stage.addEventListener('touchmove', userScroll, { passive: true });
 
 /* ---- 同步 ---- */
-let cur = -1, lastP = -1, lastSec = -1, wasHeld = false;
+let lastP = -1, lastSec = -1, wasHeld = false;
 function centre(i, instant) {
+  if (!rows.length) return;
   const el = rows[Math.max(0, i)].el;
   const top = el.offsetTop + el.offsetHeight / 2 - stage.clientHeight * 0.45;
   stage.scrollTo({ top, behavior: instant || reduce ? 'auto' : 'smooth' });
 }
 function frame() {
-  const t = audio.currentTime + LEAD;
-  // 目前這一句：最後一個已經開始的句子
-  let i = -1;
+  requestAnimationFrame(frame);
+  if (!song) return;
+  const a = audio.currentTime, t = a + LEAD;
+  let i = -1;   // 目前這一句：最後一個已經開始的句子
   for (let n = 0; n < rows.length; n++) { if (t >= rows[n].start - 0.12) i = n; else break; }
   if (i !== cur) {
-    if (cur >= 0) { rows[cur].el.classList.remove('on'); }
+    if (cur >= 0 && rows[cur]) rows[cur].el.classList.remove('on');
     if (i >= 0) rows[i].el.classList.add('on');
     const jump = Math.abs(i - cur) > 2;
     cur = i;
@@ -340,26 +401,18 @@ function frame() {
       if (s._f !== f) { s._f = f; s.style.setProperty('--f', f.toFixed(3)); }
     }
   }
-  // 天色：前段風雨，橋段之後逐漸放晴
-  const a = audio.currentTime;
-  const p = Math.min(1, Math.max(0, (a - 40) / (197 - 40)));
+  // 天色：前段風雨，後段逐漸放晴
+  const p = Math.min(1, Math.max(0, (a / dur - 0.18) / 0.72));
   const eased = p * p * (3 - 2 * p);
   if (Math.abs(eased - lastP) > 0.002) { lastP = eased; root.style.setProperty('--p', eased.toFixed(3)); }
-  const sec = Math.floor(a);
+  const sec = Math.floor(a) + dur * 1000;
   if (sec !== lastSec) { lastSec = sec; timeEl.textContent = fmt(a) + ' / ' + fmt(dur); }
-  if (!dragging) { seek.value = a; }
+  if (!dragging) seek.value = a;
   seek.style.setProperty('--v', (a / dur * 100).toFixed(2) + '%');
-  requestAnimationFrame(frame);
 }
 addEventListener('resize', () => centre(cur, true));
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => centre(cur, true));
-centre(-1, true);
 requestAnimationFrame(frame);
-
-/* ---- 鎖定畫面／耳機的媒體資訊 ---- */
-if ('mediaSession' in navigator) {
-  navigator.mediaSession.metadata = new MediaMetadata({ title: '周全', artwork: [{ src: 'cover.jpg', sizes: '360x360', type: 'image/jpeg' }] });
-}
 </script>
 </body>
 </html>
